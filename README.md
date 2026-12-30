@@ -100,21 +100,39 @@ npm install
 
 Create a `.env` file in the project root.
 
-Example:
+Choose **one** block below and set `AI_API_KEY` privately to a key from that same provider. Keep the file out of version control. Use an API root here because the SDK appends `/chat/completions`.
+
+**Before switching**, remove or update the recording JSON's optional `ai` block. Its `baseUrl`, `model` and non-empty `fallbackModels` override the corresponding environment settings, but the key still comes from the environment. A stale URL can send the new key and page content to the previous provider. Clear old fallback variables in both your shell and `.env` as well.
+
+**OpenRouter** uses a publisher prefix in the model ID:
 
 ```env
-AI_API_KEY=your_key_here
-AI_MODEL=openai/gpt-4.1-mini
-AI_FALLBACK_MODELS=openai/gpt-4o-mini,openai/gpt-4.1-nano
-AI_BASE_URL=https://openrouter.ai/api/v1
 AI_PROVIDER=OpenRouter
-MAX_AI_STEPS=20
-PLAYWRIGHT_CHANNEL=chrome
+AI_BASE_URL=https://openrouter.ai/api/v1
+AI_MODEL=openai/gpt-4.1-mini
 ```
 
-Optional environment variables:
+**OpenAI** uses the unprefixed ID for the same model:
 
-- `AI_API_KEY`: preferred generic API key variable for any OpenAI-compatible provider
+```env
+AI_PROVIDER=OpenAI
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=gpt-4.1-mini
+```
+
+**Deftrouter** uses its own catalog IDs. Choose a chat model that can return JSON:
+
+```env
+AI_PROVIDER=Deftrouter
+AI_BASE_URL=https://api.deftrouter.com/v1
+AI_MODEL=gpt-6.3-astra
+```
+
+`AI_PROVIDER` only changes the log label. If the log looks right but the request fails, check the effective URL and model together. All fallbacks use the same client, endpoint and key.
+
+Environment variable reference:
+
+- `AI_API_KEY`: preferred key for any OpenAI-compatible provider. If absent, the recorder tries `OPENROUTER_API_KEY` first, then `OPENAI_API_KEY`
 - `OPENROUTER_API_KEY`: legacy fallback for OpenRouter setups
 - `OPENAI_API_KEY`: fallback for direct OpenAI usage
 - `AI_MODEL`: primary model used for planning
@@ -122,14 +140,14 @@ Optional environment variables:
 - `AI_FALLBACK_MODEL`: legacy single fallback model
 - `AI_BASE_URL`: custom OpenAI-compatible endpoint
 - `AI_PROVIDER`: optional label used in logs
-- `MAX_AI_STEPS`: max number of AI-driven steps per recording
-- `PLAYWRIGHT_CHANNEL`: browser channel to launch
+- `MAX_AI_STEPS`: max number of AI-driven steps per recording (e.g. `20`)
+- `PLAYWRIGHT_CHANNEL`: browser channel to launch (e.g. `chrome`)
 - `PLAYWRIGHT_EXECUTABLE_PATH`: explicit browser executable path
 
 Notes:
 
-- If `AI_BASE_URL` is omitted and `OPENAI_API_KEY` is set, the app uses the default OpenAI endpoint.
-- If `AI_BASE_URL` is omitted and `OPENROUTER_API_KEY` is set, the app defaults to `https://openrouter.ai/api/v1`.
+- If neither the recorder nor the OpenAI SDK has a base URL override and only `OPENAI_API_KEY` is set, the app uses the default OpenAI endpoint.
+- If no base URL is configured and `OPENROUTER_API_KEY` is set, the app defaults to `https://openrouter.ai/api/v1`.
 - The recorder is now plug-and-play for OpenAI-compatible providers. To switch models, update `AI_MODEL` or the `ai.model` field in your record config.
 
 ## Config File
